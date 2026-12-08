@@ -1,7 +1,7 @@
 "use client";
 import type { AlkaneGameSettings } from "../game/types";
 
-export const DEFAULT_SETTINGS:AlkaneGameSettings = { questionCount:10,timeLimitMinutes:5,gradingMode:"immediate",mode:"arrange",difficulty:"easy",alcoholEnabled:false };
+export const DEFAULT_SETTINGS:AlkaneGameSettings = { questionCount:10,timeLimitMinutes:5,gradingMode:"deferred",mode:"arrange",difficulty:"easy",alcoholEnabled:false };
 export function settingsSummary(value:AlkaneGameSettings):string { return `${value.questionCount}問・${value.timeLimitMinutes}分・${value.gradingMode==="deferred" ? "まとめて判定" : "問題毎判定"}・${value.mode==="both" ? "ランダム" : value.mode==="name" ? "名付ける" : "並べる"}・${value.difficulty==="medium" ? "まあまあ" : "すいすい"}${value.alcoholEnabled ? "・アルコールあり" : ""}`; }
 type Props={value:AlkaneGameSettings;onChange(value:AlkaneGameSettings):void;disabled?:boolean};
 function Choice<T extends string|number>({legend,values,value,label,onChange,disabled}:{legend:string;values:readonly T[];value:T;label:(value:T)=>string;onChange:(value:T)=>void;disabled?:boolean}) {return <fieldset disabled={disabled}><legend>{legend}</legend><div className="choice-grid">{values.map(item => <button key={item} className="choice" type="button" aria-pressed={item===value} onClick={() => onChange(item)}>{label(item)}</button>)}</div></fieldset>;}
