@@ -1,3 +1,4 @@
+import {MateProgress} from './MateProgress';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QuestionView} from '../game/client/QuestionView';
 import {ImmediateVerdict} from '../../src/features/play/ImmediateVerdict';
@@ -47,7 +48,7 @@ export function Player({state,enabled,now,verdict,status,error,send}:{state:Snap
  useEffect(()=>{if(room.state==='COLLECTING'&&enabled&&loaded&&!storageError)void submit(true);},[room.state,enabled,loaded,storageError]);
  const feedback=<ImmediateVerdict verdict={!deferred&&verdict&&!verdict.passed?{attemptId:String(own.lastSeq),correct:verdict.correct,questionNumber:verdict.questionNumber??1,fieldLabel:verdict.fieldId==='formula'?'構造':'名称',fullScore:own.correctCount===room.maxScore}:null}/>;
  const filled=Object.values(values).filter(v=>!isAnswerEmpty(v)).length;
- const scorebar=<header className="scorebar"><span>{reviewing?'全解答確認':`第${(q?.ordinal??0)+1}問 / 全${room.settings.questionCount}問`}</span><span>{deferred?`入力済み ${filled}`:`正解 ${own.correctCount}`} / {room.maxScore}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span></header>;
+ const scorebar=<header className="scorebar"><span>{reviewing?'全解答確認':`第${(q?.ordinal??0)+1}問 / 全${room.settings.questionCount}問`}</span><span>{deferred?`入力済み ${filled}`:`正解 ${own.correctCount}`} / {room.maxScore}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span><MateProgress snapshot={state}/></header>;
  const dirty=Object.entries(values).some(([k,v])=>v!==(state.drafts??{})[k]);
  const sync=<ParticipantSyncStatus text={storageError||message||error||(!loaded?'端末の記録を読み込み中…':localSaving?'端末に保存中…':status==='接続済み'?(dirty?'端末に保存済み・サーバーへ同期中…':'端末・サーバーに保存済み'):status==='送信中'?'端末に保存済み・同期中…':`${status}・端末に保存済み`)} action={storageError?'保存を再試行':undefined} onAction={()=>{persisting.current=Promise.resolve();setStorageError('');for(const [question,value]of Object.entries(latest.current))persisting.current=persisting.current.then(()=>writeDraft({key:`${room.code}:${own.id}:${question}`,room:room.code,participant:own.id,question,value,updatedAtMs:capturedAt.current,expiresAtMs:room.expiresAtMs}));void persisting.current.then(()=>setLoaded(true)).catch(()=>setStorageError('端末保存未確認'));}}/>;
  if(waiting>0)return <main className="countdown"><p>まもなく開始</p><strong>{waiting}</strong></main>;
